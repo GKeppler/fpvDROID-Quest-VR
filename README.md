@@ -2,7 +2,7 @@
 
 **Analog 5.8 GHz FPV on the original Meta Quest.** This independent fork of [Auburn/fpvDROID](https://github.com/Auburn/fpvDROID) turns a compatible USB Wi-Fi adapter into an analog video receiver. It was tested on a Quest 1 with a TP-Link adapter (USB ID `2357:012d`) and an NTSC transmitter on Raceband 7.
 
-[Download RC1](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/quest1-rc1) · [Deutsch](README.de.md) · [Build from source](docs/quest/build.md)
+[Download RC1](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/v1.3.1-quest1-rc1) Â· [Deutsch](README.de.md) Â· [Build from source](docs/quest/build.md)
 
 | Video and signal HUD | Channel selection |
 | --- | --- |
@@ -12,7 +12,7 @@ Both screenshots came directly from the headset. The grid is a test card. Dashes
 
 ## What changed
 
-- Native OpenXR places a 960 × 720 video surface in front of both eyes. Adjust the virtual size under **View → Size**.
+- Native OpenXR places a 960 Ã— 720 video surface in front of both eyes. Adjust the virtual size under **View â†’ Size**.
 - The receiver runs at 20 MS/s. On our Quest 1, 40 MS/s produced stalls and visible distortion.
 - The single-line HUD shows channel, output SNR, antenna A/B SNR and headset battery. The original analog filters and antenna combining remain available.
 

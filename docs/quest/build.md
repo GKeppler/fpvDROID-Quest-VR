@@ -3,8 +3,11 @@
 Clone with submodules and install JDK 17, Gradle 8.11.1, Android SDK 35, build-tools 35.0.1, NDK 28.2.13676358 and Android CMake 3.31.6. Use a short path on Windows.
 
 ```sh
-git clone --recurse-submodules https://github.com/GKeppler/fpvDROID-Quest-VR.git
-cd fpvDROID-Quest-VR/android
+git clone https://github.com/GKeppler/fpvDROID-Quest-VR.git
+cd fpvDROID-Quest-VR
+git submodule update --init third_party/libusb third_party/wifi-sdr
+git -C third_party/wifi-sdr submodule update --init external/devourer
+cd android
 gradle --no-daemon -Pquest1 assembleQuest1Debug
 adb install -r app/build/outputs/apk/quest1/debug/app-quest1-debug.apk
 ```
