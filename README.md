@@ -2,6 +2,8 @@
 
 **Analog 5.8 GHz FPV on the original Meta Quest.** This independent fork of [Auburn/fpvDROID](https://github.com/Auburn/fpvDROID) turns a compatible USB Wi-Fi adapter into an analog video receiver. It was tested on a Quest 1 with a TP-Link adapter (USB ID `2357:012d`) and an NTSC transmitter on Raceband 7.
 
+**Flight test:** I flew a BETAFPV Air75 using its analog video feed on the Quest 1. In my experience, the video felt responsive enough to fly very comfortably.
+
 [Download RC1](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/v1.3.1-quest1-rc1) · [Deutsch](README.de.md) · [Build from source](docs/quest/build.md)
 
 ## Why this fork?
