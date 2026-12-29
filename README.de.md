@@ -1,8 +1,8 @@
 # fpvDROID Quest VR
 
-Mit einer **Meta Quest 1** und einem kompatiblen USB-WLAN-Stick empfängst du analoges 5,8-GHz-FPV-Video direkt in der Brille. Dieser unabhängige Fork von [fpvDROID](https://github.com/Auburn/fpvDROID) wurde mit einem TP-Link-Stick (`2357:012d`) und einem NTSC-Sender auf Raceband 7 getestet.
+Dieser [fpvDROID](https://github.com/Auburn/fpvDROID)-Fork nutzt **natives OpenXR** für flüssiges FPV mit geringer Latenz auf der Meta Quest 1, weil die Original-APK im Fenstermodus langsam lief und das Bild stark verzögert ankam, möglicherweise durch zusätzlichen Rechenaufwand.
 
-**Flugtest:** Ich habe die analoge Videoübertragung einer BETAFPV Air75 im Flug mit der Quest 1 getestet. Für mich ließ sich die Air75 mit dem Livebild sehr gut fliegen.
+**Flugtest:** Ich habe die analoge Videoübertragung einer BETAFPV Air75 im Flug mit der Quest 1 getestet. Für mich ließ sich die Air75 mit dem Livebild sehr gut fliegen. Für den analogen 5,8-GHz-Empfang auf Raceband 7 (NTSC) habe ich einen TP-Link-USB-WLAN-Stick (USB-ID `2357:012d`) verwendet.
 
 [**Download .apk**](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/download/v1.3.1-quest1-rc1/fpvDROID-Quest-VR.apk) · [English](README.md)
 
@@ -10,7 +10,7 @@ Mit einer **Meta Quest 1** und einem kompatiblen USB-WLAN-Stick empfängst du an
 
 ## Warum dieser Fork?
 
-Auf meiner Quest 1 war die normale fpvDROID-App zum Fliegen zu langsam. [Kepyur](https://github.com/gilankpam/kepyur) hatte bereits einen VR-Modus für die Quest 3 und 3S, lief bei mir aber auf der ersten Quest nicht. Dieser Fork behält den Analogempfänger von fpvDROID und passt die OpenXR-Ausgabe an die Quest 1 an.
+[Kepyur](https://github.com/gilankpam/kepyur) hatte bereits einen VR-Modus für die Quest 3 und 3S, lief bei mir aber auf der ersten Quest nicht.
 
 **Schnell ins Menü:** Halte **Lauter und Leiser gleichzeitig 0,6 Sekunden** gedrückt, um die Einstellungen zu öffnen oder zu schließen. Das geht ohne Controller. Wenn du die Steuerknüppel mit Daumen und Zeigefinger greifst, öffnest du dabei nicht versehentlich das Menü.
 

@@ -1,8 +1,8 @@
 # fpvDROID Quest VR
 
-**Analog 5.8 GHz FPV on the original Meta Quest.** This independent fork of [Auburn/fpvDROID](https://github.com/Auburn/fpvDROID) turns a compatible USB Wi-Fi adapter into an analog video receiver. It was tested on a Quest 1 with a TP-Link adapter (USB ID `2357:012d`) and an NTSC transmitter on Raceband 7.
+This [fpvDROID](https://github.com/Auburn/fpvDROID) fork uses **native OpenXR** for smooth, low-latency FPV on Meta Quest 1 because the original APK ran slowly and lagged badly in windowed mode, possibly due to extra processing overhead.
 
-**Flight test:** I flew a BETAFPV Air75 using its analog video feed on the Quest 1. In my experience, the video felt responsive enough to fly very comfortably.
+**Flight test:** I flew a BETAFPV Air75 using its analog video feed on the Quest 1. In my experience, the video felt responsive enough to fly very comfortably. I tested analog 5.8 GHz reception on Raceband 7 (NTSC) with a TP-Link USB Wi-Fi adapter (USB ID `2357:012d`).
 
 [**Download .apk**](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/download/v1.3.1-quest1-rc1/fpvDROID-Quest-VR.apk) · [Deutsch](README.de.md) · [Build from source](docs/quest/build.md)
 
@@ -10,7 +10,7 @@
 
 ## Why this fork?
 
-On my Quest 1, the standard fpvDROID app was too slow for flying. [Kepyur](https://github.com/gilankpam/kepyur) already had a VR mode for Quest 3 and 3S, but I couldn't get it running on the original Quest. This fork keeps fpvDROID's analog receiver and adapts the OpenXR video path to Quest 1.
+[Kepyur](https://github.com/gilankpam/kepyur) already had a VR mode for Quest 3 and 3S, but I couldn't get it running on the original Quest.
 
 **Quick menu access:** Hold **Volume + and Volume − together for 0.6 seconds** to open or close settings. It works without a controller. You can pinch the sticks on your transmitter without triggering the menu.
 
