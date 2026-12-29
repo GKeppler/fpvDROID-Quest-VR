@@ -6,6 +6,8 @@ Mit einer **Meta Quest 1** und einem kompatiblen USB-WLAN-Stick empfängst du an
 
 [RC1 herunterladen](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/v1.3.1-quest1-rc1) · [English](README.md)
 
+![Analoges FPV-Livebild auf Raceband 7 mit Signal- und Akkuanzeige der Quest 1](docs/quest/live-r7.png)
+
 ## Warum dieser Fork?
 
 Auf meiner Quest 1 war die normale fpvDROID-App zum Fliegen zu langsam. [Kepyur](https://github.com/gilankpam/kepyur) hatte bereits einen VR-Modus für die Quest 3 und 3S, lief bei mir aber auf der ersten Quest nicht. Dieser Fork behält den Analogempfänger von fpvDROID und passt die OpenXR-Ausgabe an die Quest 1 an.

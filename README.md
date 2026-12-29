@@ -6,6 +6,8 @@
 
 [Download RC1](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/v1.3.1-quest1-rc1) · [Deutsch](README.de.md) · [Build from source](docs/quest/build.md)
 
+![Live analog FPV video on Raceband 7 with the Quest 1 signal and battery HUD](docs/quest/live-r7.png)
+
 ## Why this fork?
 
 On my Quest 1, the standard fpvDROID app was too slow for flying. [Kepyur](https://github.com/gilankpam/kepyur) already had a VR mode for Quest 3 and 3S, but I couldn't get it running on the original Quest. This fork keeps fpvDROID's analog receiver and adapts the OpenXR video path to Quest 1.
