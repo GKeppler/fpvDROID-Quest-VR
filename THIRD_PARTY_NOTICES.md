@@ -388,3 +388,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
+
+## Experimental Quest 1 backend
+
+`native/quest/quest_bridge.cpp` adapts the Android Surface swapchain, composition quad, session and controller concepts/code from [Kepyur](https://github.com/gilankpam/kepyur) (`9b85f6d`, `native/quest/xr_screen.cpp`, `native/quest/quest_jni.cpp`, GPL-2.0); Kepyur credits the author of kestrel-gnd for its Quest scene. The experimental backend is GPL-2.0.
+
+The Quest variant links the Khronos OpenXR Android loader, `org.khronos.openxr:openxr_loader_for_android:1.1.63`, Apache-2.0; see `licenses/OpenXR-Apache-2.0.txt` and [OpenXR-SDK](https://github.com/KhronosGroup/OpenXR-SDK).

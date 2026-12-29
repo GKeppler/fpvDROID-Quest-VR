@@ -41,7 +41,8 @@ import kotlin.math.roundToInt
  *
  * USB stream test (for the first hardware check):  adb shell am start -n com.fpvdroid.app/.MainActivity --es mode usbtest
  */
-class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
+open class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
+    protected open val questMode = false
     private val ui = Handler(Looper.getMainLooper())
     private val engine = Engine.get()
     private lateinit var settings: Settings
@@ -101,6 +102,7 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
     private var scanOnReturn = false       // a scan is owed: the first one, or one the background cut short
     private var scanStartedAt = 0L         // when the last scan began (elapsedRealtime); 0: none this session
     private var statusBroken = false
+    private var lastQuestStats = 0L
     /**
      * The Spectrum tab wants the radio sweeping: from when it is opened (or Sweep is pressed) until a channel is
      * picked, another tab is opened or the menu is closed. Opening the menu again does not start it by itself.
@@ -122,7 +124,26 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (questMode) {
+            // R3 wrote performance overrides as preferences. Remove once to inherit
+            // the same analog defaults as the phone, then respect subsequent edits.
+            val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+            if (prefs.getBoolean("quest_defaults", false)) {
+                val edit = prefs.edit().remove("quest_defaults")
+                listOf("sample_rate", "diversity_mode", "offset_tune", "blind_spot_repair",
+                    "hold_frames", "luma_comb", "smooth_lines", "noise_filter", "weak_signal",
+                    "auto_levels", "vsync").forEach { edit.remove(it) }
+                edit.apply()
+            }
+        }
         settings = Settings(this)
+        if (questMode) {
+            settings.sampleRate = SampleRate.R20
+            if (settings.channelMhz == 0) settings.choose(Channels.of('R')[6], 5880.0, false)
+            intent.getIntExtra("mhz", 0).takeIf { it in 5000..6000 }?.let {
+                settings.choose(Channels.nearest(it.toDouble()), it.toDouble(), false)
+            }
+        }
         dvr = DvrControl(engine, Recorder.get(this), settings, ui, finished = { result ->
             if (foreground) {
                 toast(result)
@@ -136,7 +157,7 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
                 engine.log("DVR: $said")
                 if (foreground) toast(said)
             })
-        val logFile = File(dataDir(), "fpvdroid.log")
+        val logFile = File(dataDir(), if (questMode) "fpvdroid-quest1.log" else "fpvdroid.log")
         engine.init(logFile.absolutePath)
         engine.log("start, fpvDROID ${BuildConfig.VERSION_NAME} ${BuildConfig.GIT_COMMIT}, ${Build.MANUFACTURER} ${Build.MODEL} Android ${Build.VERSION.RELEASE}")
         dev = DevTools(this, engine, settings, ui, logFile) { if (link.usb2) UsbLink.USB2_MSPS else settings.sampleRate.msps }
@@ -148,12 +169,17 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
         applyView()
         showChannel()
         loadOsdFont()
-        engine.setBackdrop(true, true)
+        if (questMode) {
+            engine.setDebugEnv("KP_FRONT_BUFFER", "0")
+            engine.setDebugEnv("KP_PRESENT_ALIGN", "0")
+            engine.setDisplayRefresh(72f)
+        }
+        engine.setBackdrop(!questMode, true)
         buildUi()
         mic = MicSwitch(this, settings, engine::log) { menu.syncDvr() }
         updates = UpdatePopup(this, settings, ui, engine::log)
-        updates.check { !menu.pictureFull }   // (as it is behind an open menu while a View slider is held)
-        dvr.findEncoders()
+        if (!questMode) updates.check { !menu.pictureFull }   // (as it is behind an open menu while a View slider is held)
+        if (!questMode) dvr.findEncoders()
         matchDisplay()   // Max screen Hz holds the display's fastest mode with or without a picture
         link = UsbLink(this, engine, settings, this)
         handleIntent(intent)
@@ -337,14 +363,17 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
     private fun applyView() {
         val view = settings.view
         if (view == viewGiven) return
-        engine.setView(view)
+        if (questMode) {
+            questScale(view.scale)
+            engine.setView(view.copy(scale = 1f))
+        } else engine.setView(view)
         if (view.aspect != viewGiven?.aspect && ::menu.isInitialized) menu.requestLayout()   // the preview takes its shape
         viewGiven = view
     }
 
     /** The picture fills the screen ([MenuView.pictureFull]), or sits in the menu's preview over the black backdrop. */
     private fun showPicture() {
-        engine.setBackdrop(!menu.pictureFull, false)
+        engine.setBackdrop(!questMode && !menu.pictureFull, false)
         applyBrightness()
     }
 
@@ -361,6 +390,21 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
      * Where there is no picture, the screen's card names the chosen channel ("R8"; a frequency off every channel by
      * its MHz), or says NO SIGNAL when none has been chosen yet.
      */
+    protected fun questCommand(command: Int) {
+        if (!questMode || !foreground) return
+        if (command == 2) {
+            if (menu.isOpen) closeMenu() else openMenu()
+            return
+        }
+        if (command == 0) { onScan(); return }
+        val channels = Channels.of(settings.band)
+        val i = channels.indexOfFirst { it.mhz == settings.channelMhz }
+        val ch = channels[Math.floorMod(if (i < 0) 0 else i + command, channels.size)]
+        settings.choose(ch, ch.mhz.toDouble(), false)
+        menu.syncChannel()
+        onTune()
+    }
+
     private fun showChannel() {
         val mhz = settings.channelMhz
         val name = if (mhz <= 0) "" else channelAt(mhz.toDouble())?.name ?: "$mhz"
@@ -386,6 +430,11 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
     }
 
     /** The channel [mhz] is on, the chosen band's if two share it; null: on none (a transmitter off every channel). */
+    protected fun questChannel(watchHz: Double): String {
+        val mhz = if (watchHz > 0) watchHz / 1e6 else settings.channelMhz.toDouble()
+        return if (mhz <= 0) "--" else channelAt(mhz)?.name ?: mhz.roundToInt().toString()
+    }
+
     private fun channelAt(mhz: Double) = Channels.nearest(mhz, settings.band, Channels.SAME_CHANNEL_MHZ)
 
     /** The frequency for the chosen channel: where a scan measured its transmitter, if it found one, else the nominal one. */
@@ -584,7 +633,7 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
     }
 
     private fun showMenuForTrouble() {
-        if (!::menu.isInitialized || menu.isOpen) return
+        if (questMode || !::menu.isInitialized || menu.isOpen) return
         openMenu()
         menuAuto = true
     }
@@ -624,6 +673,7 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
     private fun refresh() {
         if (!::menu.isInitialized) return
         val running = link.state == UsbLink.State.RUNNING
+        if (questMode && !running) questStats(null)
         if (!running) usbCheck.poll()
         val base = if (running) radioState() else linkState()
         dvr.update(base.videoStd, watchingOnScreen())
@@ -651,7 +701,16 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
     private fun radioState(): MenuState {
         // a status that is not JSON at all (cut short, or something else) must not take the app down with it
         val st = try {
-            RadioStatus.parse(engine.status())
+            val raw = engine.status()
+            if (questMode) {
+                questStats(raw)
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - lastQuestStats >= 5000) {
+                    lastQuestStats = now
+                    engine.log("Quest1 status: $raw latency: ${engine.latency()}")
+                }
+            }
+            RadioStatus.parse(raw)
         } catch (e: org.json.JSONException) {
             if (!statusBroken) engine.log("status: unreadable ($e)")
             statusBroken = true
@@ -784,6 +843,7 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
      * 60 and 120 Hz asked for 59.94 goes to 60, which neither matches nor is fast.
      */
     private fun matchDisplay() {
+        if (questMode) return
         val ask = refreshOverride ?: if (settings.maxScreenHz) RefreshAsk.MAX else RefreshAsk.FIELD
         holdMode(if (ask == RefreshAsk.MAX) fastestMode() else null)
         if (Build.VERSION.SDK_INT < 30) return
@@ -858,6 +918,7 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
      * was closed: an open menu can hold it at a faster one.
      */
     private fun tellRefresh() {
+        if (questMode) return
         val hz = shownOn()?.mode?.refreshRate ?: return
         if (hz != toldRefresh) {
             toldRefresh = hz
@@ -911,7 +972,7 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
         root.addView(hint, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
             .apply { bottomMargin = dp(InfoLine.ROW_DP + 8f).roundToInt() })
 
-        menu = MenuView(this, settings, this)
+        menu = MenuView(this, settings, this, questMode)
         root.addView(menu, FrameLayout.LayoutParams(-1, -1))
 
         // a tap on the picture: the MENU button, for three seconds
@@ -924,7 +985,12 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
             }
             true
         }
-        setContentView(root)
+        // Keep menu animations and touch callbacks attached without a second video producer.
+        if (questMode) {
+            root.removeView(video)
+            setContentView(root, android.view.ViewGroup.LayoutParams(1440, 900))
+            menu.close()
+        } else setContentView(root)
     }
 
     private val hideHint = Runnable {
@@ -939,6 +1005,11 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
         ui.postDelayed(hideHint, HINT_MS)
     }
 
+    protected val questPanel get() = menu
+    protected open fun questScale(scale: Float) {}
+    protected open fun questStats(raw: String?) {}
+    protected open fun panelChanged(open: Boolean) {}
+
     private fun openMenu() {
         if (menu.isOpen) return
         menuAuto = false
@@ -947,12 +1018,14 @@ class MainActivity : Activity(), MenuView.Listener, UsbLink.Events {
         hint.alpha = 0f
         hint.visibility = View.GONE
         menu.open()
+        panelChanged(true)
         showPicture()
         refresh()
     }
 
     private fun closeMenu() {
         if (!menu.isOpen) return
+        panelChanged(false)
         updates.close()   // it comes up over the menu the app starts with, never over the picture
         menu.close()   // all but its status line, which stays over the picture while it has something to say
         tellRefresh()   // from here on the screen's rate is the one it flies at

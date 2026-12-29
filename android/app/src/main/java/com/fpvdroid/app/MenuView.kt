@@ -94,7 +94,7 @@ data class MenuState(
  * Touches then go through to the picture, but for the status line's action and those buttons.
  */
 @SuppressLint("ViewConstructor")
-class MenuView(ctx: Context, private val s: Settings, private val on: Listener) : FrameLayout(ctx) {
+class MenuView(ctx: Context, private val s: Settings, private val on: Listener, private val quest: Boolean = false) : FrameLayout(ctx) {
     interface Listener {
         /** A channel was picked ([Settings.channelMhz] and [Settings.band] are already set). */
         fun onTune()
@@ -675,7 +675,10 @@ class MenuView(ctx: Context, private val s: Settings, private val on: Listener) 
     // ------------------------------------------------------------------------------------------ signal
     private fun buildSignalPage(): View {
         val p = page()
-        p.addView(SettingRow(context, str(R.string.sample_rate), str(R.string.sample_rate_detail),
+        if (quest) {
+            p.addView(SettingRow(context, str(R.string.sample_rate), "Quest 1  /  20 MS/s",
+                android.widget.TextView(context).apply { text = "20 MS/s"; setTextColor(android.graphics.Color.WHITE) }))
+        } else p.addView(SettingRow(context, str(R.string.sample_rate), str(R.string.sample_rate_detail),
             Segmented(context, SampleRate.entries.map { str(it.label) }, s.sampleRate.ordinal) { i ->
                 s.sampleRate = SampleRate.entries[i]
                 offsetRow.setAvailable(s.sampleRate.tunesBeside)

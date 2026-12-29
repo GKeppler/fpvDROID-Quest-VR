@@ -11,3 +11,8 @@ local.properties
 logs/
 rec/
 docs/superpowers/
+
+# Local Android tools and packaged test builds
+/.tools/
+/artifacts/
+.kotlin/

@@ -5,6 +5,10 @@ plugins {
 
 // shell.nix provides the NDK and the mipsel binutils wifi-sdr needs to assemble the chip's streamer
 val ndkVer: String = System.getenv("FPVDROID_NDK_VERSION") ?: "28.2.13676358"
+val buildQuest1 = providers.gradleProperty("quest1").isPresent
+// Optional: package the exact arm64 library already built with native/CMakeLists.txt.
+val questPrebuilt = providers.gradleProperty("questPrebuilt").orNull
+require(questPrebuilt == null || buildQuest1) { "questPrebuilt requires -Pquest1" }
 val mipsPrefix: String = System.getenv("FPVDROID_MIPS_PREFIX") ?: "mipsel-linux-gnu-"
 
 // the commit the APK is built from, for the logs to say which build it is: its short hash, with "-dirty" when the
@@ -41,7 +45,7 @@ android {
         buildConfigField("boolean", "RELEASE_KEY", "false")   // signed with the project's release key (buildTypes)
         // phones are arm64; -Pabi=x86_64 builds for an emulator on a PC
         ndk { abiFilters += listOf((findProperty("abi") as String?) ?: "arm64-v8a") }
-        externalNativeBuild {
+        if (questPrebuilt == null) externalNativeBuild {
             cmake {
                 arguments += listOf(
                     "-DANDROID_STL=c++_static",
@@ -55,8 +59,24 @@ android {
             }
         }
     }
-    buildFeatures { buildConfig = true }
-    externalNativeBuild {
+    if (buildQuest1) {
+      flavorDimensions += "device"
+      productFlavors {
+        create("phone") { dimension = "device" }
+        create("quest1") {
+            dimension = "device"
+            applicationIdSuffix = ".quest1.r3"
+            buildConfigField("boolean", "SEPARATE_BRIDGE", (questPrebuilt != null).toString())
+            versionCode = 10308
+            versionNameSuffix = "-q1r8"
+            targetSdk = 32
+            if (questPrebuilt == null) externalNativeBuild { cmake { arguments += "-DFPVDROID_QUEST1=ON" } }
+        }
+      }
+    }
+    if (questPrebuilt != null) sourceSets.getByName("quest1").jniLibs.srcDir(questPrebuilt)
+    buildFeatures { buildConfig = true; prefab = buildQuest1 && questPrebuilt == null }
+    if (questPrebuilt == null) externalNativeBuild {
         cmake {
             path = file("../../native/CMakeLists.txt")
             version = "3.31.6"
@@ -65,7 +85,7 @@ android {
     buildTypes {
         debug {
             // the DSP must run optimised even in debug builds
-            externalNativeBuild { cmake { arguments += "-DCMAKE_BUILD_TYPE=Release" } }
+            if (questPrebuilt == null) externalNativeBuild { cmake { arguments += "-DCMAKE_BUILD_TYPE=Release" } }
         }
         release {
             isMinifyEnabled = false
@@ -110,6 +130,7 @@ android {
 }
 
 dependencies {
+    if (buildQuest1) add("quest1Implementation", "org.khronos.openxr:openxr_loader_for_android:1.1.63")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.17")
     robolectricSdk("org.robolectric:android-all-instrumented:15-robolectric-13954326-i7") { isTransitive = false }

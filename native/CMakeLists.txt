@@ -44,7 +44,7 @@ if(FPVDROID_RADIO)
   endif()
   include(cmake/patches.cmake)  # Play RX's wifi-sdr + devourer patches (patches/), applied once
   include(cmake/firmware.cmake)
-  if(CMAKE_HOST_WIN32 AND NOT WSDR_FW_PREBUILT)  # ... or takes it as kept here: Windows has no mipsel binutils
+  if((CMAKE_HOST_WIN32 OR FPVDROID_QUEST1) AND NOT WSDR_FW_PREBUILT)  # ... or takes it as kept here: Windows has no mipsel binutils
     set(WSDR_FW_PREBUILT ${KP_FIRMWARE_KEPT})
     kp_firmware_is_current()
   endif()
@@ -169,4 +169,9 @@ if(ANDROID)
   add_library(fpvdroid SHARED jni/fpvdroid_jni.cpp jni/dvr.cpp)
   target_link_libraries(fpvdroid PRIVATE fpvdroid_radio fpvdroid_render android log)
   target_compile_options(fpvdroid PRIVATE -O2 -Wall)
+  if(FPVDROID_QUEST1)
+    find_package(OpenXR REQUIRED CONFIG)
+    target_sources(fpvdroid PRIVATE quest/quest_bridge.cpp)
+    target_link_libraries(fpvdroid PRIVATE OpenXR::openxr_loader EGL GLESv3)
+  endif()
 endif()
