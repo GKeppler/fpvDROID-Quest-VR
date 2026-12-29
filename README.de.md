@@ -4,7 +4,7 @@ Mit einer **Meta Quest 1** und einem kompatiblen USB-WLAN-Stick empfängst du an
 
 **Flugtest:** Ich habe die analoge Videoübertragung einer BETAFPV Air75 im Flug mit der Quest 1 getestet. Für mich ließ sich die Air75 mit dem Livebild sehr gut fliegen.
 
-[RC1 herunterladen](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/v1.3.1-quest1-rc1) · [English](README.md)
+[**Download .apk**](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/download/v1.3.1-quest1-rc1/fpvDROID-Quest-VR.apk) · [English](README.md)
 
 ![Analoges FPV-Livebild auf Raceband 7 mit Signal- und Akkuanzeige der Quest 1](docs/quest/live-r7.png)
 

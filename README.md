@@ -4,7 +4,7 @@
 
 **Flight test:** I flew a BETAFPV Air75 using its analog video feed on the Quest 1. In my experience, the video felt responsive enough to fly very comfortably.
 
-[Download RC1](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/v1.3.1-quest1-rc1) · [Deutsch](README.de.md) · [Build from source](docs/quest/build.md)
+[**Download .apk**](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/download/v1.3.1-quest1-rc1/fpvDROID-Quest-VR.apk) · [Deutsch](README.de.md) · [Build from source](docs/quest/build.md)
 
 ![Live analog FPV video on Raceband 7 with the Quest 1 signal and battery HUD](docs/quest/live-r7.png)
 
@@ -39,7 +39,7 @@ The menu captures come from the Quest 1 panel before lens distortion. The stereo
 
 ## Quick start
 
-Sideload the RC1 APK, connect the adapter directly over USB OTG and start **fpvDROID Quest VR R8** from Unknown Sources. Grant USB access again if the adapter reconnects in USB 3 mode. Select the transmitter channel. A fresh install starts on R7 (5880 MHz).
+Sideload the APK, connect the adapter directly over USB OTG and start **fpvDROID Quest VR R8** from Unknown Sources. Grant USB access again if the adapter reconnects in USB 3 mode. Select the transmitter channel. A fresh install starts on R7 (5880 MHz).
 
 | Action | Control |
 | --- | --- |

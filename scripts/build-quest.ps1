@@ -1,4 +1,4 @@
-# Local Windows iteration using the flight-tested RC1 decoder and a rebuilt XR bridge.
+# Local Windows iteration using the flight-tested decoder and a rebuilt XR bridge.
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot)
 try {
@@ -6,12 +6,12 @@ try {
     $env:JAVA_HOME = (Get-ChildItem .tools/jdk-17* -Directory | Select-Object -First 1).FullName
     $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME = "$tools\sdk"
     $clang = "$tools\sdk\ndk\28.2.13676358\toolchains\llvm\prebuilt\windows-x86_64\bin\clang++.exe"
-    $apk = 'artifacts/fpvdroid-quest1-rc1.apk'
+    $apk = 'artifacts/fpvDROID-Quest-VR.apk'
     if ((Get-FileHash $apk -Algorithm SHA256).Hash -ne '708881f7bacda5f8bd74003838660388c4b54de897a4dfe2de3ccc5dc6ab756e') {
-        throw 'Expected the original Quest RC1 APK'
+        throw 'Expected the original Quest APK'
     }
     tar -xf $apk -C .tools lib/arm64-v8a/libfpvdroid.so lib/arm64-v8a/libopenxr_loader.so
-    if ($LASTEXITCODE) { throw 'Missing RC1 libraries' }
+    if ($LASTEXITCODE) { throw 'Missing libraries' }
     if (!(Test-Path .tools/prefab/modules/headers/include/openxr/openxr.h)) {
         curl.exe -fsSL https://repo.maven.apache.org/maven2/org/khronos/openxr/openxr_loader_for_android/1.1.63/openxr_loader_for_android-1.1.63.aar -o .tools/xr.zip
         if ($LASTEXITCODE) { throw 'OpenXR download failed' }
