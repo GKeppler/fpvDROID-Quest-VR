@@ -2,6 +2,8 @@
 
 Mit einer **Meta Quest 1** und einem kompatiblen USB-WLAN-Stick empfängst du analoges 5,8-GHz-FPV-Video direkt in der Brille. Dieser unabhängige Fork von [fpvDROID](https://github.com/Auburn/fpvDROID) wurde mit einem TP-Link-Stick (`2357:012d`) und einem NTSC-Sender auf Raceband 7 getestet.
 
+**Flugtest:** Ich habe die analoge Videoübertragung einer BETAFPV Air75 im Flug mit der Quest 1 getestet. Für mich ließ sich die Air75 mit dem Livebild sehr gut fliegen.
+
 [RC1 herunterladen](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/v1.3.1-quest1-rc1) · [English](README.md)
 
 ## Warum dieser Fork?
