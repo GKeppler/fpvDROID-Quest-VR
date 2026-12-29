@@ -4,17 +4,34 @@
 
 [Download RC1](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/v1.3.1-quest1-rc1) · [Deutsch](README.de.md) · [Build from source](docs/quest/build.md)
 
-| Video and signal HUD | Channel selection |
-| --- | --- |
-| ![Quest 1 stereo capture of the built-in grid test card and HUD](docs/quest/test-card.png) | ![Quest 1 stereo capture of the channel menu with R7 selected](docs/quest/channel-menu.png) |
+## Why this fork?
 
-Both screenshots came directly from the headset. The grid is a test card. Dashes indicate that no signal measurement was available.
+On my Quest 1, the standard fpvDROID app was too slow for flying. [Kepyur](https://github.com/gilankpam/kepyur) already had a VR mode for Quest 3 and 3S, but I couldn't get it running on the original Quest. This fork keeps fpvDROID's analog receiver and adapts the OpenXR video path to Quest 1.
+
+**Quick menu access:** Hold **Volume + and Volume − together for 0.6 seconds** to open or close settings. It works without a controller. You can pinch the sticks on your transmitter without triggering the menu.
+
+| Channel selection | Receiver settings |
+| --- | --- |
+| [![Raceband 7 selected at 5880 MHz](docs/quest/channel.png)](docs/quest/channel.png) | [![Quest 1 fixed at 20 MS/s with antenna combining](docs/quest/signal.png)](docs/quest/signal.png) |
+
+<details>
+<summary>Video size, picture settings and the headset view</summary>
+
+| Video size and aspect ratio | Picture settings |
+| --- | --- |
+| ![View controls](docs/quest/view.png) | ![Picture controls](docs/quest/picture.png) |
+
+![Built-in test card in the Quest 1 stereo view](docs/quest/test-card.png)
+
+The menu captures come from the Quest 1 panel before lens distortion. The stereo screenshot shows the built-in test card.
+
+</details>
 
 ## What changed
 
-- Native OpenXR places a 960 × 720 video surface in front of both eyes. Adjust the virtual size under **View → Size**.
-- The receiver runs at 20 MS/s. On our Quest 1, 40 MS/s produced stalls and visible distortion.
-- The single-line HUD shows channel, output SNR, antenna A/B SNR and headset battery. The original analog filters and antenna combining remain available.
+- A head-locked 960 × 720 OpenXR surface keeps the picture in front of both eyes. Adjust its size under **View → Size**.
+- Sampling is fixed at **20 MS/s**. At 40 MS/s we saw stalls and image distortion. The decoder sends image strips as they arrive, without waiting for a complete field.
+- A single HUD line shows the channel, output and per-antenna SNR, and headset battery. Right-hand tracking is used only while settings are open.
 
 ## Quick start
 

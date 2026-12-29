@@ -4,15 +4,34 @@ Mit einer **Meta Quest 1** und einem kompatiblen USB-WLAN-Stick empfängst du an
 
 [RC1 herunterladen](https://github.com/GKeppler/fpvDROID-Quest-VR/releases/tag/v1.3.1-quest1-rc1) · [English](README.md)
 
-| Integriertes Testbild mit HUD | Kanalmenü |
+## Warum dieser Fork?
+
+Auf meiner Quest 1 war die normale fpvDROID-App zum Fliegen zu langsam. [Kepyur](https://github.com/gilankpam/kepyur) hatte bereits einen VR-Modus für die Quest 3 und 3S, lief bei mir aber auf der ersten Quest nicht. Dieser Fork behält den Analogempfänger von fpvDROID und passt die OpenXR-Ausgabe an die Quest 1 an.
+
+**Schnell ins Menü:** Halte **Lauter und Leiser gleichzeitig 0,6 Sekunden** gedrückt, um die Einstellungen zu öffnen oder zu schließen. Das geht ohne Controller. Wenn du die Steuerknüppel mit Daumen und Zeigefinger greifst, öffnest du dabei nicht versehentlich das Menü.
+
+| Kanalauswahl | Empfängereinstellungen |
 | --- | --- |
-| ![Testbild in beiden Augen](docs/quest/test-card.png) | ![Kanalauswahl auf R7](docs/quest/channel-menu.png) |
+| [![Raceband 7 auf 5880 MHz](docs/quest/channel.png)](docs/quest/channel.png) | [![Quest 1 mit 20 MS/s und Antennenkombination](docs/quest/signal.png)](docs/quest/signal.png) |
 
-Beide Aufnahmen stammen direkt von der Quest 1. Striche im HUD bedeuten, dass kein Messwert vorlag.
+<details>
+<summary>Bildgröße, Bildeinstellungen und Ansicht in der Brille</summary>
 
-## Was ist neu?
+| Bildgröße und Seitenverhältnis | Bildeinstellungen |
+| --- | --- |
+| ![Bildgröße](docs/quest/view.png) | ![Bildeinstellungen](docs/quest/picture.png) |
 
-OpenXR zeigt das Video mit 960 × 720 Pixeln vor beiden Augen. Die Bildgröße lässt sich unter **View → Size** verändern. Der Empfänger arbeitet mit 20 MS/s, weil bei 40 MS/s im Test Verzögerungen und Bildfehler auftraten. Das HUD zeigt Kanal, Signal-Rausch-Abstand insgesamt und pro Antenne sowie den Akkustand der Brille.
+![Integriertes Testbild in der Quest 1](docs/quest/test-card.png)
+
+Die Menüaufnahmen stammen direkt aus der Quest 1 vor der Linsenverzerrung. Die Stereoaufnahme zeigt das integrierte Testbild.
+
+</details>
+
+## Was hat sich geändert?
+
+- OpenXR zeigt das Video mit 960 × 720 Pixeln vor beiden Augen. Die Größe lässt sich unter **View → Size** einstellen.
+- Die Abtastrate ist auf **20 MS/s** festgelegt. Bei 40 MS/s traten Verzögerungen und Bildfehler auf. Der Decoder gibt Bildstreifen sofort aus, ohne auf ein vollständiges Halbbild zu warten.
+- Das einzeilige HUD zeigt Kanal, Signal-Rausch-Abstand insgesamt und pro Antenne sowie den Akkustand. Die App fragt die rechte Hand nur bei geöffnetem Menü ab.
 
 ## Bedienung
 
